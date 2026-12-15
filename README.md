@@ -7,10 +7,12 @@
 
 本專案是 **Node.js 後端 + 前端**，不能只用 GitHub Pages（Pages 只適合純靜態網站）。建議用 [Render](https://render.com/) 免費方案：
 
-1. 將程式推到 GitHub（本倉庫）
-2. 開啟 [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint** → 選取此倉庫（會讀取 `render.yaml`）
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/1111034011/SmartLife)
+
+1. 點上方按鈕，或開啟 [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint** → 選取此倉庫（會讀取 `render.yaml`）
+2. 用 GitHub 登入 Render 並授權此倉庫
 3. 建立服務後，在 **Environment** 依需要填入金鑰（`AI_API_KEY`、`FUGLE_API_KEY`、`TDX_*`、`GOOGLE_PLACES_API_KEY` 等；未填仍可瀏覽，對應功能會顯示提示）
-4. 部署完成後會得到類似 `https://smartlife-xxxx.onrender.com` 的網址
+4. 部署完成後會得到類似 `https://smartlife-xxxx.onrender.com` 的網址（免費方案首次開啟可能要等幾十秒喚醒）
 
 也可使用倉庫內的 `Dockerfile` 部署到任何支援 Docker 的平台。本機開發仍用下方指令。
 
