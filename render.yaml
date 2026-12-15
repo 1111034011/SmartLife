@@ -1,0 +1,24 @@
+# Render.com 一鍵部署藍圖（連接此 GitHub 倉庫後可自動發布）
+# 說明：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: smartlife
+    runtime: node
+    plan: free
+    buildCommand: "node -v"
+    startCommand: "node server/index.js"
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: NODE_ENV
+        value: production
+      - key: ALLOW_REGISTRATION
+        value: "true"
+      - key: PRODUCT_PROVIDER
+        value: ecpro
+      - key: TRAVEL_PROVIDER
+        value: demo
+      - key: STOCK_PROVIDER
+        value: demo
+      # 以下金鑰請在 Render Dashboard → Environment 手動填入（勿寫進 Git）
+      # AI_API_KEY, FUGLE_API_KEY, TDX_CLIENT_ID, TDX_CLIENT_SECRET, GOOGLE_PLACES_API_KEY

@@ -1,0 +1,15 @@
+# 機密：環境變數與金鑰檔絕不進版控（只有 .env.example 可以提交，且只放空白範例值）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets/
+
+# 使用者資料與暫存
+data/
+node_modules/
+*.log

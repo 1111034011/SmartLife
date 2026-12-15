@@ -1,0 +1,14 @@
+{
+  "name": "smartlife",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SmartLife 智慧生活費與消費管理網站（零依賴 Node.js 後端 + 原生 JS 前端）",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=12.10"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/run.js && node test/fugle.js && node test/ecpro.js && node test/tdx.js && node test/places.js"
+  }
+}

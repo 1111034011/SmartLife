@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartLife 智慧生活費與消費管理系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js 繪製互動式圖表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Google Fonts Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            blueLight: '#EFF6FF',
+                            green: '#10B981',
+                            greenLight: '#ECFDF5',
+                            orange: '#F59E0B',
+                            red: '#EF4444',
+                            bg: '#F4F7FA',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+                        'cardHover': '0 10px 25px -5px rgba(37, 99, 235, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7FA;
+            color: #1E293B;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        .nav-item.active {
+            background: linear-gradient(90deg, #EFF6FF 0%, rgba(239, 246, 255, 0.4) 100%);
+            color: #2563EB;
+            border-right: 3px solid #2563EB;
+            font-weight: 600;
+        }
+        .nav-item.active i { color: #2563EB; }
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-base {
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+            border: 1px solid rgba(226, 232, 240, 0.7);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-base:hover { box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.45), 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            50% { box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.55), 0 0 0 8px rgba(37, 99, 235, 0); }
+        }
+        .ai-fab-glow { animation: pulseGlow 3s infinite; }
+        @keyframes popUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .ai-popover-anim { animation: popUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        /* 新增：載入動畫、表單錯誤、資料來源徽章 */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner { width: 1.1rem; height: 1.1rem; border: 2px solid #CBD5E1; border-top-color: #2563EB; border-radius: 9999px; animation: spin 0.7s linear infinite; display: inline-block; }
+        .field-error { border-color: #EF4444 !important; background: #FEF2F2; }
+        .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: #94A3B8; margin: 0 1px; animation: blink 1.2s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: .2s; } .typing-dot:nth-child(3) { animation-delay: .4s; }
+        @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+        button:disabled { opacity: .55; cursor: not-allowed; }
+        .tabular { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 登入 / 註冊畫面 -->
+    <div id="authScreen" class="hidden fixed inset-0 z-[60] bg-brand-bg overflow-y-auto">
+        <div class="min-h-full flex items-center justify-center p-4">
+            <div class="w-full max-w-md">
+                <div class="flex items-center justify-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                        <i class="fa-solid fa-wallet text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-800 tracking-tight text-xl block leading-none">SmartLife</span>
+                        <span class="text-xs text-slate-400 font-medium mt-1 block">生活費與智慧消費管理</span>
+                    </div>
+                </div>
+                <div class="card-base p-6 sm:p-8 fade-in">
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+                        <button id="tabLogin" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm transition-all">登入</button>
+                        <button id="tabRegister" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-500 transition-all">註冊新帳號</button>
+                    </div>
+                    <p id="authNotice" class="hidden mb-4 text-xs px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200"></p>
+                    <form id="authForm" class="space-y-4" novalidate>
+                        <div id="authNameWrap" class="hidden">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">顯示名稱</label>
+                            <input id="authName" type="text" maxlength="30" placeholder="例如：小明" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                            <input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">密碼 <span id="authPwHint" class="font-normal text-slate-400 hidden">（至少 8 個字元）</span></label>
+                            <input id="authPassword" type="password" autocomplete="current-password" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div id="authError" class="hidden text-xs px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200"></div>
+                        <button id="authSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">登入</button>
+                    </form>
+                    <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">你的收支與資產資料只儲存在本站後端，並依帳號隔離；AI 助理僅能透過後端工具讀取你自己的資料。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appShell" class="hidden flex h-screen overflow-hidden">
+        <!-- 手機版側邊欄遮罩 -->
+        <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+        <!-- 固定左側導覽側邊欄 -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+            <div>
+                <div class="h-16 flex items-center justify-between px-6 border-b border-slate-100">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                            <i class="fa-solid fa-wallet text-base"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800 tracking-tight text-base block leading-none">SmartLife</span>
+                            <span class="text-[11px] text-slate-400 font-medium mt-1 block">生活費與智慧消費</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1" aria-label="關閉選單">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <nav class="py-3 px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-145px)]" id="navMenu">
+                    <div class="px-3 pt-1 pb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">財務與資產核心</div>
+                    <button onclick="navigateTo('dashboard')" data-page="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i><span>01. 儀表板總覽</span>
+                    </button>
+                    <button onclick="navigateTo('transactions')" data-page="transactions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i><span>02. 收入與支出管理</span>
+                    </button>
+                    <button onclick="navigateTo('budgets')" data-page="budgets" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-slate-400"></i><span>03. 預算與帳單管理</span>
+                    </button>
+                    <button onclick="navigateTo('analytics')" data-page="analytics" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-chart-line w-4 text-center text-slate-400"></i><span>04. 財務分析與預估</span>
+                    </button>
+                    <button onclick="navigateTo('savings')" data-page="savings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-piggy-bank w-4 text-center text-slate-400"></i><span>05. 儲蓄規劃與省錢</span>
+                    </button>
+                    <button onclick="navigateTo('stocks')" data-page="stocks" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-arrow-trend-up w-4 text-center text-slate-400"></i><span>06. 股票與資產管理</span>
+                    </button>
+
+                    <div class="px-3 pt-4 pb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">智慧比價與生活助理</div>
+                    <button onclick="navigateTo('shopping')" data-page="shopping" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-tags w-4 text-center text-slate-400"></i><span>07. 網購商品比價</span>
+                    </button>
+                    <button onclick="navigateTo('travel')" data-page="travel" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-train w-4 text-center text-slate-400"></i><span>08. 交通票價查詢</span>
+                    </button>
+                    <button onclick="navigateTo('meals')" data-page="meals" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-utensils w-4 text-center text-slate-400"></i><span>09. 餐點／附近餐廳</span>
+                    </button>
+                    <button onclick="navigateTo('ai')" data-page="ai" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-robot w-4 text-center text-blue-500"></i><span>10. AI 財務助理</span>
+                        </div>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">AI</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- 底部個人帳戶設定卡 -->
+            <div class="p-3 border-t border-slate-100 bg-slate-50/60">
+                <div class="flex items-center gap-2">
+                    <div onclick="openSettingsModal()" class="flex-1 min-w-0 flex items-center gap-3 p-2.5 rounded-xl hover:bg-white cursor-pointer transition-all border border-transparent hover:border-slate-200/80">
+                        <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0" id="sidebarAvatar">?</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-slate-800 truncate" id="sidebarUserName"></p>
+                            <p class="text-xs text-slate-400 truncate">點擊設定預算與偏好</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" title="登出" aria-label="登出" class="w-9 h-9 rounded-xl text-slate-400 hover:text-red-500 hover:bg-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右側主內容區 -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between shrink-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="開啟選單">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="headerTitle" class="text-base sm:text-xl font-bold text-slate-800 tracking-tight truncate">01. 儀表板總覽</h1>
+                        <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block truncate"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 text-slate-600 text-xs font-medium border border-slate-200/60">
+                        <i class="fa-regular fa-calendar text-blue-600"></i>
+                        <span id="headerMonth">—</span>
+                    </div>
+                    <button onclick="openTransactionModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-sm shadow-blue-600/20 transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus"></i><span class="hidden sm:inline">快速記帳</span>
+                    </button>
+                    <button onclick="toggleFloatingAI()" title="開啟 AI 財務小助理" aria-label="開啟 AI 財務小助理" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-colors border border-emerald-200/60">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                    </button>
+                    <button onclick="openSettingsModal()" title="帳戶與個人設定" aria-label="帳戶與個人設定" class="w-9 h-9 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center hover:ring-2 hover:ring-blue-500 transition-all" id="headerAvatar">?</button>
+                </div>
+            </header>
+
+            <main id="mainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24 space-y-6"></main>
+        </div>
+
+        <!-- 全站右下角懸浮 AI 助理 -->
+        <div id="floatingAIWrapper" class="fixed bottom-6 right-4 sm:right-6 z-50 flex flex-col items-end">
+            <div id="floatingAIChatWindow" class="hidden w-96 max-w-[92vw] h-[520px] max-h-[76vh] mb-3.5 bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex-col overflow-hidden ai-popover-anim">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-blue-600 via-blue-600 to-emerald-500 text-white flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-robot text-sm"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold leading-tight">SmartLife AI 隨身助理</h4>
+                            <span id="floatingAIStatus" class="text-[11px] text-blue-100 flex items-center gap-1"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="expandFloatingAIToFullPage()" title="展開成專頁" aria-label="展開成專頁" class="p-1.5 rounded-lg hover:bg-white/20 text-white/90 hover:text-white transition-colors text-xs"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+                        <button onclick="toggleFloatingAI(false)" title="縮小" aria-label="縮小" class="p-1.5 rounded-lg hover:bg-white/20 text-white/90 hover:text-white transition-colors"><i class="fa-solid fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-200/70 shrink-0">
+                    <div class="flex gap-1.5 overflow-x-auto pb-1" id="floatingQuick"></div>
+                </div>
+                <div id="floatingChatBox" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-white"></div>
+                <form onsubmit="handleChatSubmit(event, 'floating')" class="p-3 bg-slate-50 border-t border-slate-200/80 flex items-center gap-2 shrink-0">
+                    <input type="text" id="floatingAiInput" maxlength="500" autocomplete="off" placeholder="問我收支、預算、比價或省錢問題..." class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-500">
+                    <button type="submit" id="floatingAiSend" aria-label="送出" class="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shrink-0 transition-colors"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+                </form>
+            </div>
+            <button id="floatingAIBtn" onclick="toggleFloatingAI()" title="開啟 AI 財務與消費助理" aria-label="開啟 AI 助理" class="group relative w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 via-blue-600 to-emerald-500 text-white flex items-center justify-center ai-fab-glow hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
+                <i id="floatingAIIconOpen" class="fa-solid fa-robot text-xl transition-transform group-hover:rotate-6"></i>
+                <i id="floatingAIIconClose" class="fa-solid fa-chevron-down text-lg hidden"></i>
+                <span class="absolute -top-0.5 -right-0.5 flex h-4 w-4">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white items-center justify-center text-[8px] font-bold">AI</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 共用：彈窗根節點與全域提示 -->
+    <div id="modalRoot"></div>
+    <div id="toastContainer" class="fixed bottom-24 right-4 sm:right-6 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script src="/js/core.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/pages/dashboard.js"></script>
+    <script src="/js/pages/transactions.js"></script>
+    <script src="/js/pages/budgets.js"></script>
+    <script src="/js/pages/analytics.js"></script>
+    <script src="/js/pages/savings.js"></script>
+    <script src="/js/pages/stocks.js"></script>
+    <script src="/js/pages/shopping.js"></script>
+    <script src="/js/pages/shopping_ecpro.js"></script>
+    <script src="/js/pages/travel.js"></script>
+    <script src="/js/pages/meals.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
