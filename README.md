@@ -67,7 +67,7 @@ Google Places 回傳的是餐廳店家與**整體價格等級（$～$$$$）**，
 | `COOKIE_SECURE` | false | 使用 HTTPS 時設 `true` |
 | `AI_API_KEY` | 空 | 未設定時 AI 聊天會顯示友善說明，其他功能不受影響 |
 | `AI_BASE_URL` | Groq | 任何 OpenAI 相容 `/chat/completions` 服務 |
-| `AI_MODEL` | `llama-3.3-70b-versatile` | 必須支援 tool calling |
+| `AI_MODEL` | `openai/gpt-oss-120b` | 必須支援 tool calling（Groq；舊的 `llama-3.3-70b-versatile` 已下架） |
 | `AI_TIMEOUT_MS` | 30000 | |
 | `PRODUCT_PROVIDER` | `ecpro` | `ecpro`（ECPRO 電商博士公開 API）、`demo` 或 `http` |
 | `TRAVEL_PROVIDER` | `tdx` | `tdx`（交通部 TDX 票價）、`demo` 或 `http` |

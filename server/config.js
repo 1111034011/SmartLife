@@ -53,7 +53,8 @@ function buildConfig(overrides) {
     ai: {
       apiKey: env('AI_API_KEY', env('GROQ_API_KEY', '')),
       baseUrl: env('AI_BASE_URL', 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
-      model: env('AI_MODEL', 'llama-3.3-70b-versatile'),
+      // Groq：llama-3.3-70b-versatile 已於 2026-08-16 對免費／開發者方案下架
+      model: env('AI_MODEL', 'openai/gpt-oss-120b'),
       timeoutMs: int('AI_TIMEOUT_MS', 30000)
     },
     // Fugle 富果行情：金鑰只存在後端環境變數，絕不會傳到前端或寫進日誌

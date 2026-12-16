@@ -20,5 +20,9 @@ services:
         value: demo
       - key: STOCK_PROVIDER
         value: demo
+      - key: AI_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
       # 以下金鑰請在 Render Dashboard → Environment 手動填入（勿寫進 Git）
       # AI_API_KEY, FUGLE_API_KEY, TDX_CLIENT_ID, TDX_CLIENT_SECRET, GOOGLE_PLACES_API_KEY
