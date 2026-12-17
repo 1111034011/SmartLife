@@ -3,6 +3,18 @@
 大學生生活費與消費管理網站：收支、預算、帳單、儲蓄、股票紀錄、比價、餐點篩選，以及會呼叫後端工具的 AI 財務助理。
 介面沿用原型 `code_artifact.html` 的版面與配色（原檔保留作為視覺參考，實際網站在 `public/`）。
 
+**技術文件與系統架構**（分層、資料流、**已串接 API／大語言模型**、部署）：見 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 第 3 章。
+
+### 已串接的外部服務與 LLM（摘要）
+
+| 服務 | 用途 | 現行設定 |
+|---|---|---|
+| **Groq**（大語言模型） | AI 財務助理（tool calling） | 平台 Groq Cloud；API `https://api.groq.com/openai/v1`；模型 **`openai/gpt-oss-120b`**（舊預設 `llama-3.3-70b-versatile` 已下架） |
+| **ECPRO** | 網購商品比價 | 公開 API，免金鑰 |
+| **Fugle 富果** | 台股行情 REST／WebSocket | 需 `FUGLE_API_KEY` |
+| **交通部 TDX** | 台鐵／高鐵／公路客運票價 | Client Credentials：`TDX_CLIENT_ID`／`SECRET` |
+| **Google Places API (New)** | 附近餐廳搜尋與轉盤 | Text Search；需 `GOOGLE_PLACES_API_KEY`；結果不落庫 |
+
 ## 線上部署（可公開瀏覽）
 
 本專案是 **Node.js 後端 + 前端**，不能只用 GitHub Pages（Pages 只適合純靜態網站）。建議用 [Render](https://render.com/) 免費方案：
