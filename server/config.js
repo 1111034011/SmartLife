@@ -23,8 +23,14 @@ function loadDotEnv(file) {
   return out;
 }
 
+// Render「Secret Files」上傳的檔案會放在 /etc/secrets/；專案根目錄的 .env 優先
+const SECRET_ENV_FILE = '/etc/secrets/.env';
+
 function buildConfig(overrides) {
-  const fileEnv = loadDotEnv(path.join(ROOT, '.env'));
+  const fileEnv = Object.assign({}, loadDotEnv(SECRET_ENV_FILE), loadDotEnv(path.join(ROOT, '.env')));
+  // 平台（Render 等）有注入 PORT 時，本機 .env 的 PORT=3000／HOST=127.0.0.1 若被整份上傳會綁錯位址而 502，
+  // 所以這兩個一律以平台為準
+  if (process.env.PORT) { delete fileEnv.PORT; delete fileEnv.HOST; }
   function env(name, def) {
     const v = process.env[name] !== undefined ? process.env[name] : fileEnv[name];
     return (v === undefined || v === '') ? def : v;

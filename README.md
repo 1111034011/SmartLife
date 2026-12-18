@@ -172,7 +172,7 @@ Render 免費方案在休眠、重新部署或重啟時會**清空本機檔案**
 
 1. 到 [Upstash](https://upstash.com) 註冊並建立 Redis 資料庫（Region 選離你近的，例如東京或新加坡）。
 2. 在資料庫頁面的 **REST API** 區塊複製 `UPSTASH_REDIS_REST_URL` 與 `UPSTASH_REDIS_REST_TOKEN`。
-3. 在 Render → 服務 → **Environment** 新增這兩個變數並儲存，服務會自動重新部署。
+3. 在 Render → 服務 → **Environment** 新增這兩個變數並儲存，服務會自動重新部署。也可以在同一頁的 **Secret Files** 新增檔名 `.env`、貼上整份本機 `.env` 內容（程式會讀 `/etc/secrets/.env`；平台注入 `PORT` 時會忽略檔案裡的 `PORT`／`HOST`）。
 4. 啟動 Logs 出現 `資料儲存：Upstash Redis` 就是成功。
 
 運作方式：啟動時把全部資料載入記憶體，寫入時先更新記憶體再非同步合併寫到 Redis，失敗會自動重試，收到 SIGTERM（重啟）時會先寫完再關閉。連不上 Redis 時伺服器會拒絕啟動，避免用空資料覆蓋雲端。Token 只存在後端環境變數。限制：只支援單一執行個體；每位使用者的資料存成一個 key，需小於 Upstash 的單次請求大小上限（免費方案約 1 MB，個人記帳遠低於此）。換成 Redis 之後，原本本機 `data/` 的舊帳號不會自動搬移。
