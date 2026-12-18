@@ -50,7 +50,8 @@ function buildConfig(overrides) {
     publicDir: path.join(ROOT, 'public'),
     // 雲端平台（Render／Railway 等）會注入 PORT；此時預設綁 0.0.0.0 才能對外服務
     port: int('PORT', 3000),
-    host: env('HOST', process.env.PORT ? '0.0.0.0' : '127.0.0.1'),
+    // Render 只會把外部流量轉到 0.0.0.0；就算環境變數被設成 HOST=127.0.0.1 也要覆蓋，否則整站 502
+    host: process.env.RENDER ? '0.0.0.0' : env('HOST', process.env.PORT ? '0.0.0.0' : '127.0.0.1'),
     dataDir: path.isAbsolute(dataDir) ? dataDir : path.resolve(ROOT, dataDir),
     // Upstash Redis（選用）：Render 免費方案重啟會清空本機檔案，設定後帳號與資料改存雲端。
     // URL／Token 只存在後端環境變數，不會傳到前端或寫進日誌
