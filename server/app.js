@@ -14,7 +14,7 @@ const stocksService = require('./services/stocks');
 
 function createApp(overrides) {
   const cfg = buildConfig(overrides);
-  const store = new Store(cfg.dataDir);
+  const store = new Store(cfg.dataDir, cfg.redis);
   const quotes = new QuoteHub(cfg.fugle, cfg.fugle.log ? { log: cfg.fugle.log } : undefined);
   // 某位使用者目前需要的行情代號（持股＋觀察清單），新增／移除時會據此同步訂閱
   quotes.setSymbolResolver(function (userId) { return stocksService.trackedSymbols(store.getUserData(userId)); });
@@ -29,6 +29,9 @@ function createApp(overrides) {
   const router = httpLayer.createRouter();
   routes.register(router);
   app.server = http.createServer(httpLayer.handler(app, router));
+  // Redis 模式要先把資料載入記憶體；檔案模式這是立即完成的 Promise
+  app.ready = store.init();
+  app.ready.catch(function () { /* 由呼叫端（index.js）處理並結束程序 */ });
   app.server.on('close', function () { quotes.stop(); });
   return app;
 }

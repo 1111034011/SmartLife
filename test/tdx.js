@@ -8,6 +8,8 @@
  */
 process.env.PRODUCT_PROVIDER = 'demo';
 process.env.FUGLE_API_KEY = '';
+process.env.UPSTASH_REDIS_REST_URL = ''; // 測試一律用檔案模式，避免誤連真實 Redis
+process.env.UPSTASH_REDIS_REST_TOKEN = '';
 process.env.TRAVEL_PROVIDER = 'tdx';
 
 const assert = require('assert');

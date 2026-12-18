@@ -35,7 +35,7 @@ SmartLife 是給大學生使用的生活費與消費管理網站，涵蓋：
 | 後端 | 自製 HTTP 伺服器（無 Express／框架） |
 | 前端 | 原生 HTML／CSS／JavaScript（無 React／Vue） |
 | UI | Tailwind CSS、Chart.js、Font Awesome（CDN） |
-| 儲存 | JSON 檔案（每位使用者一分檔） |
+| 儲存 | JSON 檔案（每位使用者一份檔）；雲端可選 Upstash Redis |
 | 驗證 | Cookie Session（HttpOnly、SameSite=Strict） |
 | 部署 | Render Web Service（`render.yaml`）／Docker |
 | 版控 | GitHub |
@@ -56,6 +56,7 @@ SmartLife 是給大學生使用的生活費與消費管理網站，涵蓋：
 | 3 | **Fugle 富果行情** | 06. 股票與資產 | HTTPS REST + WebSocket | 是 | `FUGLE_API_KEY` 等 |
 | 4 | **交通部 TDX** | 08. 交通票價查詢 | OAuth2 Client Credentials + REST | 是 | `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET` |
 | 5 | **Google Places API (New)** | 09. 附近餐廳／轉盤 | HTTPS REST（Text Search） | 是 | `GOOGLE_PLACES_API_KEY` |
+| 6 | **Upstash Redis**（選用，資料儲存） | 全站帳號與資料 | HTTPS REST（`/pipeline`） | 是 | `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN` |
 
 未列入上表、**本專案未串接票價／菜單即時價**的項目：外送平台、航空公司機票價、捷運／市區公車票價（TDX 無可用票價欄位時不估價）。
 
@@ -331,7 +332,8 @@ erDiagram
 
 - 寫入採「暫存檔 → rename」原子寫入。  
 - **不持久化**：Google Places 搜尋結果、轉盤抽選結果（僅前端記憶體）。  
-- Render 免費方案磁碟可能不持久；重要資料請自行匯出或改用掛載磁碟。
+- **Upstash Redis 模式**（設定 `UPSTASH_REDIS_REST_URL`／`UPSTASH_REDIS_REST_TOKEN` 後啟用）：同樣的資料改存成 key `smartlife:system` 與 `smartlife:user:<id>`，透過 Upstash REST `/pipeline` 的 `GET`／`SET` 存取（`server/upstash.js`）。啟動時全量載入記憶體；寫入為「先更新記憶體、再非同步合併寫出」，失敗指數退避重試，SIGTERM 時 `flush()`；連不上則拒絕啟動。  
+- Render 免費方案的本機磁碟不持久（休眠、重新部署、重啟都會清空），雲端部署務必啟用 Redis 模式，否則帳號與記帳資料會消失。
 
 ---
 

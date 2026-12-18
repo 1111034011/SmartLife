@@ -26,3 +26,5 @@ services:
         value: https://api.groq.com/openai/v1
       # 以下金鑰請在 Render Dashboard → Environment 手動填入（勿寫進 Git）
       # AI_API_KEY, FUGLE_API_KEY, TDX_CLIENT_ID, TDX_CLIENT_SECRET, GOOGLE_PLACES_API_KEY
+      # 帳號與記帳資料要長期保存，請務必設定 Upstash Redis（免費方案重啟會清空本機檔案）：
+      # UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN

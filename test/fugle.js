@@ -3,6 +3,8 @@
 // 以本機的「假 Fugle 伺服器」（REST + WebSocket）驗證：解析、狀態、錯誤處理、重連、訂閱管理、SSE 推送，
 // 以及 API Key 不會出現在任何回應或日誌。完全不會連到真正的 Fugle，也不需要真的金鑰。
 process.env.PRODUCT_PROVIDER = 'demo';   // 不使用 .env 的設定，避免測試連到外部
+process.env.UPSTASH_REDIS_REST_URL = ''; // 測試一律用檔案模式，避免誤連真實 Redis
+process.env.UPSTASH_REDIS_REST_TOKEN = '';
 const assert = require('assert');
 const http = require('http');
 const fs = require('fs');

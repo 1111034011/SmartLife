@@ -46,6 +46,15 @@ function buildConfig(overrides) {
     port: int('PORT', 3000),
     host: env('HOST', process.env.PORT ? '0.0.0.0' : '127.0.0.1'),
     dataDir: path.isAbsolute(dataDir) ? dataDir : path.resolve(ROOT, dataDir),
+    // Upstash Redis（選用）：Render 免費方案重啟會清空本機檔案，設定後帳號與資料改存雲端。
+    // URL／Token 只存在後端環境變數，不會傳到前端或寫進日誌
+    redis: {
+      url: env('UPSTASH_REDIS_REST_URL', ''),
+      token: env('UPSTASH_REDIS_REST_TOKEN', ''),
+      prefix: env('REDIS_KEY_PREFIX', 'smartlife:'),
+      timeoutMs: Math.max(2000, int('UPSTASH_TIMEOUT_MS', 8000)),
+      allowInsecure: false
+    },
     sessionTtlDays: int('SESSION_TTL_DAYS', 14),
     allowRegistration: bool('ALLOW_REGISTRATION', true),
     cookieSecure: bool('COOKIE_SECURE', false),

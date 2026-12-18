@@ -73,7 +73,8 @@ Google Places 回傳的是餐廳店家與**整體價格等級（$～$$$$）**，
 | 變數 | 預設 | 說明 |
 |---|---|---|
 | `PORT` / `HOST` | 3000 / 127.0.0.1 | 預設只綁本機。要讓區網裝置連線才改 `0.0.0.0`，上線務必加 HTTPS |
-| `DATA_DIR` | `./data` | 資料資料夾 |
+| `DATA_DIR` | `./data` | 資料資料夾（檔案模式） |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | 空 | 兩個都填就改存 Upstash Redis（雲端部署用，見「資料庫啟動方式」） |
 | `SESSION_TTL_DAYS` | 14 | 登入有效天數 |
 | `ALLOW_REGISTRATION` | true | 自用部署完成後可改 `false` |
 | `COOKIE_SECURE` | false | 使用 HTTPS 時設 `true` |
@@ -164,6 +165,17 @@ Google Places 回傳的是餐廳店家與**整體價格等級（$～$$$$）**，
 - 寫入採「暫存檔＋rename」的原子寫入；伺服器第一次啟動會自動建立資料夾。備份就是複製整個資料夾。
 
 這個設計適合個人／小組使用。若要多人同時大量使用，應改成真正的資料庫（`server/store.js` 是唯一碰觸儲存的地方）。
+
+### 雲端部署：改存 Upstash Redis（Render 免費方案必做）
+
+Render 免費方案在休眠、重新部署或重啟時會**清空本機檔案**，帳號與記帳資料會一起消失（症狀：關掉網頁再開就得重新註冊）。設定 Upstash Redis 後，資料改存平台外面，重啟不會消失：
+
+1. 到 [Upstash](https://upstash.com) 註冊並建立 Redis 資料庫（Region 選離你近的，例如東京或新加坡）。
+2. 在資料庫頁面的 **REST API** 區塊複製 `UPSTASH_REDIS_REST_URL` 與 `UPSTASH_REDIS_REST_TOKEN`。
+3. 在 Render → 服務 → **Environment** 新增這兩個變數並儲存，服務會自動重新部署。
+4. 啟動 Logs 出現 `資料儲存：Upstash Redis` 就是成功。
+
+運作方式：啟動時把全部資料載入記憶體，寫入時先更新記憶體再非同步合併寫到 Redis，失敗會自動重試，收到 SIGTERM（重啟）時會先寫完再關閉。連不上 Redis 時伺服器會拒絕啟動，避免用空資料覆蓋雲端。Token 只存在後端環境變數。限制：只支援單一執行個體；每位使用者的資料存成一個 key，需小於 Upstash 的單次請求大小上限（免費方案約 1 MB，個人記帳遠低於此）。換成 Redis 之後，原本本機 `data/` 的舊帳號不會自動搬移。
 
 ## AI 助理設定（Groq 範例）
 

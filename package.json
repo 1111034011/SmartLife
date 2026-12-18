@@ -9,6 +9,6 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/run.js && node test/fugle.js && node test/ecpro.js && node test/tdx.js && node test/places.js"
+    "test": "node test/run.js && node test/fugle.js && node test/ecpro.js && node test/tdx.js && node test/places.js && node test/redis.js"
   }
 }
